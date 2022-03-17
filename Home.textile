@@ -1,38 +1,190 @@
-h1. What is Project Friday?
+h1. DIY Anleitung
 
-To help understand the intention of this project we suggest to watch the short commercial video we created:
+Since this manual is not yet finished and is only for building the prototype, there is no english version yet
 
-Commercial video (No english version yet)
-(German Version: "Werbevideo":https://youtu.be/KQXyvrAh7YI)
 
-The goal of Project Friday is to secure private conversations while using a speech assistant (Alexa Echo Dot). It is basically a Privacy Shield for Speech Assistants as it is probably adjustable for other products like the Google Nest as well. By now this documentation only covers the use of an EchoDot, but in the future there will also be branches for other Speech Assistants.
-With this Privacy Shield the EchoDot remains usable as usual, with the difference that you can be sure that your private conversations remain really private.
-Also you can use another word like "Friday" or "Jarvis" instead of "Alexa" to activate it, as if you were Iron Man.
 
-The project was started as semester project at "UNIVERSITY OF APPLIED SCIENCES UPPER AUSTRIA, Campus Hagenberg":https://www.fh-ooe.at/campus-hagenberg/ by the students Philipp Ensinger and Frank Weber. As the prototype was pretty successful we decided to continue developing here on GitHub to improve the functionality and add new features. The Wakeword Engine is based on the git project "DIY-Alexa by Atomic14":https://github.com/atomic14/diy-alexa.
+h1. Schematische Darstellung
 
-On this GitHub Page we want to provide a DIY guide for building this Privacy Shield. We want to make short videos and a lot of photos of every single step so you can easily comprehend how it is done. This comprehensive guide will be available as soon as it's not a prototype anymore and sufficiently tested, which will be at the latest in summer 2022. Please understand that we do not want to publish the (probably faulty) guide until we have made sure that everything is correct and complete.
-Have fun securing your privacy and feel free to report bugs and suggestions.
-
-h1. How does the Privacy Shield work? - An overview
-
-We recommend to watch theses short videos to get an overview of how the Privacy Shield works:
-
-Functionality overview (No english version yet)
-Explanation of basic schematics (No english version yet)
-
-German Versions:
-"Video zur Funktionsweise":https://youtu.be/iLtr8yEG1Ug
-"Detailvideo zur schematischen Darstellung":https://youtu.be/DTw5HjAbXnE
+!https://user-images.githubusercontent.com/50385576/158858989-2e9e8836-ac17-4406-b43d-521f33e9f65d.png!
 
 ---
 
-If you watched the videos you can skip the following part, as it is just the transcription of the video.
+h1. Benötigte Ressourcen
 
-The central unit of the Privacy Shield is an ESP32 microcontroller.
-An I²S microphone is connected to this, which is used to detect the wake word. The neural network in the background is trained using the Tensorflow-Lite platform.
-To prevent eavesdropping via the EchoDot, its microphones are removed. This is where the privacy shield comes into play. The connectors of the removed microphones are connected to the ESP. Thus the EchoDot is only able to hear something if the ESP passes the audio signal of the microphone to it. 
-In addition, the EchoDot offers the possibility to activate it via a button without saying Alexa. The Privacy Shield takes advantage of this by connecting the button's contacts to the ESP. Likewise, the ESP passively reads the I²C communication on the bus of the EchoDot. This is the connection between the processor and the LED controller. This allows the privacy shield to determine what state the EchoDot is in.
-In the normal state the EchoDot cannot hear anything and the Privacy-Shield waits for the wakeword. If this is detected, the Privacy-Shield wakes up the EchoDot via the activation button and releases the microphone. At the same time, the Privacy-Shield checks the status of the EchoDot via the mentioned I²C communication to detect when it has processed the request. After that the microphone is blocked again for the EchoDot and the Privacy-Shield waits again for the WakeWord.
-If the EchoDot is compromised by an attacker who gains access to the microphones, he will still not be able to listen to any conversations, but only to the few seconds during which a command is given.
-The Privacy Shield can be built into any enclosure. In the following example, an IronMan helmet is used. To make it even more visible and to provide the user with visual feedback, the eyes of the Iron Man helmet are equipped with LEDs. Since the Privacy Shield already reads the LED communication on the I2C bus of the EchoDot, this is used to reflect the status of the device on the eyes.
+* 1x EchoDot 3rd Gen ("Amazon":https://www.amazon.de/Echo-Dot-3-Gen-Intelligenter-Lautsprecher-mit-Alexa-Anthrazit-Stoff/dp/B07PHPXHQS )
+* 1x ESP-32 DEV Board ("Amazon":https://www.amazon.de/AZDelivery-NodeMCU-Development-Nachfolgermodell-ESP8266/dp/B074RGW2VQ/ref=sr_1_3?__mk_de_DE=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2669DKE4P4I5B&dchild=1&keywords=esp32&qid=1635778069&sprefix=esp%2Caps%2C1213&sr=8-3&th=1 )
+* 1x TSR 1-2450 DC/DC-Wandler 5V ("Conrad":https://www.conrad.de/de/p/tracopower-tsr-1-2450-dc-dc-wandler-print-24-v-dc-5-v-dc-1-a-6-w-anzahl-ausgaenge-1-x-156673.html )
+* 1x I2C Logic Level Converter ("Amazon":https://www.amazon.de/gp/product/B07LG6RK7L )
+* 1x I2S Mikrofon ("Amazon":https://www.amazon.de/-/en/Omnidirectional-Microphone-Interface-Inmp441-Precision/dp/B07RHMLYKD )
+* 1x Schraubklemmblock 2 Pol ("Conrad":https://www.conrad.de/de/p/degson-dg301-5-0-02p-12-schraubklemmblock-1-50-mm-polzahl-num-2-blau-1-st-731091.html )
+* 1x 2N7000TA MOSFET ("Conrad":https://www.conrad.at/de/p/on-semiconductor-2n7000ta-mosfet-1-n-kanal-400-mw-to-92-3-1262890.html)
+* 1x Kohleschicht-Widerstand 10 kΩ ("Conrad":https://www.conrad.at/de/p/yageo-cfr-25jt-52-10k-kohleschicht-widerstand-10-k-axial-bedrahtet-0207-0-25-w-5-1-st-1417697.html )
+* 1x Kohleschicht-Widerstand 220 Ω
+* 5x Stiftleiste 1x2 ("Conrad":https://www.conrad.at/de/p/econ-connect-stiftleiste-standard-anzahl-reihen-1-polzahl-je-reihe-12-sl12g1b-1-st-1883945.html )
+* 2x Stiftleiste 1x3 ("Conrad":https://www.conrad.at/de/p/econ-connect-stiftleiste-standard-anzahl-reihen-1-polzahl-je-reihe-12-sl12g1b-1-st-1883945.html )
+* 1x Stiftleiste 1x5 ("Conrad":https://www.conrad.at/de/p/econ-connect-stiftleiste-standard-anzahl-reihen-1-polzahl-je-reihe-12-sl12g1b-1-st-1883945.html )
+* 2x Buchsenlseite 1x19 ("Conrad":https://www.conrad.at/de/p/econ-connect-buchsenleiste-standard-anzahl-reihen-1-polzahl-je-reihe-36-blg1x36-1-st-1492325.html )
+* 1x Drucktaster ("Conrad":https://www.conrad.de/de/p/te-connectivity-1825910-2-drucktaster-24-v-dc-0-05-a-1-x-aus-ein-tastend-l-x-b-x-h-6-x-6-x-4-3-mm-1-st-701749.html )
+
+h3. Optional
+
+* 1x IronMan Helm ("Amazon":https://www.amazon.de/PRETAY-leuchten-Ornamente-Spielzeug-Halloween/dp/B096ZR1N8T/ )
+* 1x IronMan Augen weiß ("Aliexpress":https://www.aliexpress.com/item/33007188437.html?spm=a2g0s.9042311.0.0.27424c4dHLprZV )
+* 1x USB Lautsprecher ("Conrad":https://www.conrad.at/de/p/basetech-s181-2-0-pc-lautsprecher-kabelgebunden-6-w-schwarz-1425991.html )
+* 1x WS2812B LED Strip (100Led/m) ("Amazon":https://www.amazon.de/BTF-LIGHTING-WS2812B-adressierbare-Streifen-NichtWasserdicht/dp/B07BTTY4FL/ )
+* 1x Niedervolt-Buchse ("Conrad":https://www.conrad.de/de/p/voltcraft-93025c180-niedervolt-anschlusskabel-niedervolt-buchse-offene-kabelenden-5-5-mm-2-1-mm-5-5-mm-2-1-mm-2-00-m-1-749204.html )
+* 1x Niedervolt-Stecker ("Conrad":https://www.conrad.de/de/p/voltcraft-vc-10906520-niedervolt-anschlusskabel-niedervolt-stecker-offene-kabelenden-5-5-mm-2-1-mm-2-00-m-1-st-2181304.html )
+
+h3. Aliexpress Wishlist
+
+https://my.aliexpress.com/wishlist/shared.htm?groupId=1000000013911913
+
+---
+
+h1. DIY-Anleitung
+
+h2. EchoDot Dekonstruktion
+
+Als erstes wird das Gehäuse des EchoDots entfernt. Dazu wird die geklebte Abdeckung an der Unterseite abgenommen und die nun sichtbaren vier Schrauben entfernt. Nun kann das Plastikgehäuse vom inneren Metallgehäuse abgehoben werden und eine halb-kreisförmige Platine, an welcher ein Flachbandkabel angeschlossen ist, und ein Lautsprecher kommen zum Vorschein. Löst man nun die Kabelverbindung und die drei Schrauben, mit welcher die Platine am Gehäuse befestigt ist, kann man diese einfach herausheben. Im Gehäuse sind nun vier Vertiefungen zu erkennen, in welchen sich die Befestigungsschrauben für die Platine an der Oberseite befinden. Diese werden entfernt, wodurch das Gehäuse abgehoben werden kann und eine kreisförmige Platine mit einer weißen Plastikumrandung freigelegt wird. Diese wird durch Lösen der vier sichtbaren Schrauben entfernt, wodurch die Platine herausgehoben werden kann. Der EchoDot ist nun in die einzelnen Komponenten zerlegt.
+
+h3. Die Kreisförmige Platine
+
+Die Abbildung zeigt die Oberseite der kreisförmigen Platine, auf welcher sich die vier Taster befinden. Neben einem dieser Taster ist ein Helligkeits-Sensor zu finden, dies ist Der Aktivierungstaster. Sowohl der Taster, als auch der Sensor müssen entfernt (ausgelötet) werden. Der Aktivierungstaster wird später vom Privacy-Shield verwendet, um den EchoDot über die Transistorschaltung zu triggern. Der Sensor muss entfernt werden, damit die LED-Werte konstant bleiben, was für die spätere Erkennung des Zustands benötigt wird.
+
+!{width:100px}https://user-images.githubusercontent.com/50385576/158860608-14e8f972-cc5b-410d-987a-8586ade20ec6.jpg!
+
+Betrachtet man nun die Unterseite der Platine so findet man vier kleine goldene Metallkästchen, die Mikrofone des EchoDots. Diese müssen alle entfernt werden, damit der EchoDot vorerst einmal taub ist.
+Weiters befindet sich auf dieser Seite der Platine der LED-Controller, welcher vom EchoDot über einen I2C-Bus angesteuert wird. Dieses Signal wird an den Testpunkten TM7 und TM10 angezapft, dazu muss vorerst aber nichts ausgelötet werden.
+
+!{width:500px}https://user-images.githubusercontent.com/50385576/158859263-46173cb8-18fa-4a0a-ac6c-eab5b8ddb08c.png!
+
+Nahaufnahme eines Mikrofons
+
+!{width:200px}https://user-images.githubusercontent.com/50385576/158859896-b4514b54-af1f-464a-9cd6-53c2287fdad9.png!
+
+Lötstellen eines entfernten Mikrofons
+
+!{width:200px}https://user-images.githubusercontent.com/50385576/158860034-cc8c3665-2893-454b-b567-078965f4c765.png!
+
+---
+
+h2. Das Mainboard
+
+Um sich viel komplizierte Verkabelung zu ersparen, wurde ein Mainboard mit Target3001 entworfen. Auf diesem befinden sich die Komponenten: ESP32, Level Converter, DC/DC-Wandler, die Transistor-Schaltung für den Aktivierungsknopf und diverse Anschlüsse für die verbleibenden Komponenten.
+ 
+!https://user-images.githubusercontent.com/50385576/158860107-f111c401-298c-433d-919e-db3d541e4464.png!
+
+h3. ESP32
+
+Der ESP32 ist ein Low Cost/Low Power Microcontroller Board mit umfangreichem Featureset. An diesen ist ein I2S Mikrofon angeschlossen, welches vom ESP zur Wake-Word Erkennung verwendet wird. Wird ein Wake-Word erkannt, kann der ESP den Mikrofon Input über den Digital-Analog-Converter (DAC) zum EchoDot weiterleiten. Am EchoDot wurden die Mikrofone ausgelötet und der Signal-Kontakt eines Mikrofons über einen Widerstand mit dem DAC-Ausgang am ESP verbunden.
+
+h3. Level Converter
+
+Da die LEDs des EchoDots über I2C angesteuert werden, nutzen wir dies, um die Zustände auch am ESP behandeln zu können.
+Der I2C-Bus des EchoDots wird an den Testpunkten TM7 und TM10 angezapft. Über einen Logic-Level-Converter wird der I2C-Bus des EchoDots mit der I2C-Schnittstelle am ESP verbunden. Dieser Converter ist notwendig, da der EchoDot 1,8V für den I2C-Bus verwendet, der ESP aber mindestens 3,3V benötigt. 
+
+h3. Transistor-Schaltung
+
+Um den EchoDot über den ESP aktivieren zu können, wurde der Aktivierungsknopf des EchoDots entfernt und durch eine Transistorschaltung ersetzt (siehe schematische Darstellung).
+
+h3. DC/DC-Wandler
+
+Damit alle Komponenten über das Netzteil des EchoDots mit Strom versorgt werden können, wird ein DC/DC Wandler eingesetzt, welcher von 12V auf 5V regelt. Mit diesen 5V werden der ESP, der Lautsprecher und die LEDs der Augen versorgt. 
+
+h3. Anschlüsse
+
+*K1* : Der Anschluss K1 ist für das I2S Mikrofon. Die Kontakte wie in der Abbildung beschrieben, werden mit den gleichnamigen Kontakten des I2S Mikrofons verbunden (+3.3V = VDD).
+*K2* : Der Anschluss K2 ist der DAC-Output, welcher zum EchoDot geht, also ein Audio-Signal. Diese Kontakte werden am EchoDot angelötet.
+*K3* (optional): Der Anschluss K3 wird für das optische Feedback verwendet. An diesen Anschluss werden WS2812B LEDs angeschlossen.
+*K4* : Der Anschluss K4 ist die I2C Verbindung zum EchoDot. Diese Kontakte werden ebenfalls am EchoDot angelötet.
+*K5* : Der Anschluss K5 wird für die Verbindung zum Aktivierungsknopf am EchoDot verwendet. Diese Kontakte werden ebenfalls am EchoDot angelötet.
+*K6* : Der Anschluss K6 ist die Hauptstromversorgung. Hier wird ein 12V Netzteil angeschlossen.
+*K7* : Der Anschluss K7 ist die Stromversorgung für den EchoDot.
+*K8* : Der Anschluss K8 ist die Stromversorgung für die externen Lautsprecher.
+*K9* : Der Anschluss K9 ist für den alternativen Aktivierungsknopf.
+
+---
+
+h2. Zusammensetzen aller Komponenten
+
+*1. Mainboard bestücken*
+
+Beginne damit das Mainboard dem Schaltplan nach zu bestücken. Achte darauf, dass keine Kurzschlüsse entstehen.
+Tipp: Verlöte den ESP nicht direkt, sondern verwende Buchsenleisten als Sockel.
+
+*2. I2S Mikrofon*
+
+Löte Stiftleisten an das I2S Mikrofon, um es mittels Jumper-Kabel mit dem Mainboard zu verbinden (K1).
+Alternativ kannst du das eine Ende der Kabel auch direkt am Mikrofon anlöten.
+Der Anschluss "L/R" bleibt frei.
+
+*3. Mikrofon Kontakte*
+
+Löte ein Ende der Jumper-Kabel an die Anschlüsse eines ausgelöteten Mikrofons am EchoDot und stecke das andere Ende am Mainboard an (K2).
+
+*4. I2C Anschlüsse*
+
+Löte ein Ende der Jumper-Kabel an die Anschlüsse TM7, TM10 und GND am EchoDot und stecke das andere Ende am Mainboard an (K4).
+
+*5. Aktivierungs-Knopf*
+
+Löte ein Ende der Jumper-Kabel an die Anschlüsse des entfernten Aktivierungsknopfes am EchoDot und stecke das andere Ende am Mainboard an (K5).
+Löte ein Ende von einem anderen Paar Jumper-Kabel an einen Knopf, welchen du als Aktivierungsknopf verwenden möchtest und stecke das andere Ende am Mainboard an (K9).
+
+*6. Stromversorgung*
+
+Zerschneide das Stromkabel des EchoDots, sodass am EchoDot-Ende ca 30cm übrig bleiben. Löte an die Enden dieses Kabelstücks Buchsenleisten, oder halbe Jumper-Kabel, um es mit dem Mainboard zu verbinden (K7).
+Verbinde den anderen Teil des Kabels (der am Netzteil) mit der Schraubklemme (K6).
+
+*7. Lautsprecher*
+
+Schneide das Ende des Stromversorgungskabels der Lautsprecher ab und verlöte Buchsenleisten, oder halbe Jumper-Kabel, um es mit dem Mainboard zu verbinden (K8).
+
+*8. LEDs (optional)*
+
+Verwende für dein Gehäuse WS2812 LEDs und verbinde diese mit dem Anschluss K3.
+
+---
+
+h2. Software des ESP32
+
+Als Basis für dies ESP Software wurde das Project "DIY Alexa:https://github.com/atomic14/diy-alexa" auf Github verwendet.
+Zur Programmierung wird VS-Code verwendet.
+
+h3. Wake-Word Erkennung
+
+Das Wake-Word wird mit Hilfe der Plattform Tensorflow-Lite trainiert.
+Mit Hilfe von GCloud werden Audio-Samples zum Trainieren gesammelt (https://github.com/ensingerphilipp/Wakeword-Sample-Collector).
+
+h3. DAC-Bug und I2C-Slave
+
+Audio über DAC ausgeben funktioniert seit Version 2.0.1 nicht mehr (letzte Funktionierende Version: 2.0.0)
+Der Bug ist bekannt und wird bereits bearbeitet, sollte also in der nächsten Version wieder funktionieren.
+Issue: https://github.com/espressif/arduino-esp32/issues/5938
+
+Die Wire Bibliothek unterstützt I2C-Slave erst seit der Version 2.0.1
+Release Info: https://github.com/espressif/arduino-esp32/releases/tag/2.0.1
+Zitat daraus: "Wire-Slave is now implemented"
+
+Die aktuelle Version ist 2.0.2
+
+Daraus resultiert das Problem, dass die I2C Kommunikation und das Ausgeben von Audio nicht mit der selben Bibliothek möglich ist.
+
+h4. Workaround
+
+Für dieses Problem wurde folgender Workaround angewandt:
+Verwendet wird die Version 2.0.0
+Folgende Bibliotheken werden mit jenen aus der Version 2.0.1 ausgetauscht:
+
+esp32-hal-i2c-slave.c
+esp32-hal-i2c-slave.h
+esp32-hal-i2c.c
+esp32-hal-i2c.h
+esp32-hal.h
+Wire.cpp
+Wire.h
+
+Dadurch funktionieren sowohl die I2C Kommunikation als auch das Ausgeben von Audio.
+Mit dem nächsten Release sollte der DAC Bug aber behoben sein und dieser Workaround somit nicht mehr notwendig.
+
