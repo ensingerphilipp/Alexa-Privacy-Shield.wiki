@@ -1,6 +1,6 @@
 h1. DIY Anleitung
 
-Since this manual is not yet finished and is only for building the prototype, there is no english version yet
+Since this manual is not yet finished and is only for building the prototype, there is no english version yet (but its totally usable if you plug it into deepl.com)
 
 
 
